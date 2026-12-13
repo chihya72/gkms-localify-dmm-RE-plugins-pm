@@ -1,0 +1,21 @@
+{
+  "id": "pm.textspacing",
+  "name": "字间距修复",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "minimumFrameworkVersion": "2.0.8",
+  "author": "pm",
+  "repositoryUrl": "https://github.com/chihya72/gkms-localify-dmm-RE-plugins-pm/tree/main/gkms-text-spacing",
+  "assembly": "Gkms.TextSpacing.dll",
+  "entryPoint": "Gkms.Plugins.TextSpacing.Plugin",
+  "category": "汉化资源",
+  "tags": [
+    "中文",
+    "字间距",
+    "字幕"
+  ],
+  "punchline": "减少汉化文字和描边重叠。",
+  "description": "普通中文 0，带描边中文 +8，横屏剧情正文 +6，剧情注音和说话人 +12。测量、UI 和场景文字绘制使用相同规则。",
+  "requiresRestart": false,
+  "settings": []
+}

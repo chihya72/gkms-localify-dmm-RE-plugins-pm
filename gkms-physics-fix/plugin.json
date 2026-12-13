@@ -1,0 +1,28 @@
+{
+  "id": "pm.physicsfix",
+  "name": "摆动物理修复",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "minimumFrameworkVersion": "2.0.8",
+  "author": "pm",
+  "repositoryUrl": "https://github.com/chihya72/gkms-localify-dmm-RE-plugins-pm/tree/main/gkms-physics-fix",
+  "assembly": "Gkms.PhysicsFix.dll",
+  "entryPoint": "Gkms.Plugins.PhysicsFix.Plugin",
+  "category": "画面与窗口",
+  "tags": [
+    "物理",
+    "帧率",
+    "碰撞"
+  ],
+  "punchline": "修复高帧率下摆动物理加速。",
+  "description": "按实际时间推进头发、裙摆、饰品和胸部物理。默认 60 Hz 固定步长与插值，可选增强碰撞求解器。启停和切换模式需重启游戏。",
+  "requiresRestart": true,
+  "settings": [
+    {
+      "key": "enhanced",
+      "type": "boolean",
+      "label": "增强碰撞求解器（重启生效）",
+      "default": false
+    }
+  ]
+}

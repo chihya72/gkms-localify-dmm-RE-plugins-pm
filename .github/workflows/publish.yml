@@ -7,6 +7,9 @@ on:
       - '.github/workflows/publish.yml'
       - 'gkms-dlss5/**'
       - 'gkms-localify-dmm-swap/**'
+      - 'gkms-physics-fix/**'
+      - 'gkms-text-spacing/**'
+      - 'Build-Fixes.ps1'
   pull_request:
   workflow_dispatch:
 
@@ -59,6 +62,15 @@ jobs:
           $ErrorActionPreference = 'Stop'
           & (Join-Path $PWD 'gkms-localify-dmm-swap\Build.ps1') -SdkFeed (Join-Path $PWD 'out\sdk')
           if (-not $?) { throw 'PhotoSwap build or tests failed' }
+      - name: Build physics and text spacing plugins
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $feed = Join-Path $PWD 'out\sdk'
+          [string[]]$arguments = @('release','download','v2.0.8','--repo','chihya72/gkms-localify-dmm-RE','--pattern','Gkms.Sdk.2.0.8.nupkg','--dir',$feed)
+          & gh @arguments
+          if ($LASTEXITCODE -ne 0) { throw 'RE SDK 2.0.8 download failed' }
+          & (Join-Path $PWD 'Build-Fixes.ps1') -SdkFeed $feed
       - name: Prepare Release assets and subscription indexes
         run: |
           $ErrorActionPreference = 'Stop'
@@ -67,7 +79,7 @@ jobs:
           $plugins = @()
           $master = @()
           $notes = @('# pm 插件发布', '', '本次安装包由 GitHub Actions 构建，包含以下插件：', '')
-          foreach ($folder in @('gkms-dlss5', 'gkms-localify-dmm-swap')) {
+          foreach ($folder in @('gkms-dlss5', 'gkms-localify-dmm-swap', 'gkms-physics-fix', 'gkms-text-spacing')) {
               $root = Join-Path $PWD $folder
               $manifest = Get-Content -LiteralPath (Join-Path $root 'plugin.json') -Raw | ConvertFrom-Json
               $relative = if ($folder -eq 'gkms-dlss5') { "out\gkms-dlss5-$($manifest.version).zip" } else { "build\$($manifest.id)-$($manifest.version).zip" }

@@ -1,13 +1,24 @@
 # pm 个人插件仓库
 
-本仓库是 RE 兼容的 pm 个人插件订阅源，在一个 GitHub 仓库中管理两个插件的源码、订阅索引和 GitHub Actions 工作流。安装包发布到本仓库的 [Releases](https://github.com/chihya72/gkms-localify-dmm-RE-plugins-pm/releases)：
+本仓库是 RE 兼容的 pm 个人插件订阅源，在一个 GitHub 仓库中管理四个插件的源码、订阅索引和 GitHub Actions 工作流。安装包发布到本仓库的 [Releases](https://github.com/chihya72/gkms-localify-dmm-RE-plugins-pm/releases)：
 
 - [DLSS5 源码](gkms-dlss5)，目录 `gkms-dlss5`。
 - [照片替换支持源码](gkms-localify-dmm-swap)，目录 `gkms-localify-dmm-swap`。
+- [摆动物理修复](gkms-physics-fix)，目录 `gkms-physics-fix`。
+- [字间距修复](gkms-text-spacing)，目录 `gkms-text-spacing`。
 
-克隆本仓库即可取得两个插件的完整源码，无需另外克隆源码库或初始化子模块。两个子目录是普通文件夹，各自包含项目文件、构建脚本和许可证，可以独立编译；整个项目只有外层一个 Git 仓库。仅订阅安装插件无需下载源码。
+克隆本仓库即可取得四个插件的完整源码，无需另外克隆源码库或初始化子模块。各插件子目录是普通文件夹，包含项目文件和许可证，可以独立编译；整个项目只有外层一个 Git 仓库。仅订阅安装插件无需下载源码。
 
 插件源码仓库包含 RE 插件源码、构建与离线测试及许可证，不包含旧 DMM 注入器、缓存、截图、模型或第三方 NR 运行库。
+
+## 物理与字间距插件
+
+两个插件分别安装、独立启用，均要求 DMM RE 2.0.8 或更新版本。代码移植自原版 Gakumas Localify DMM，采用 GPL v3，物理插件随附 MinHook 许可。
+
+- 摆动物理修复默认按真实时间以 60 Hz 推进并插值，不负责修改游戏帧率。可选增强碰撞求解器。启停插件和切换模式后需要重启游戏。官方 Physics 插件仍可单独调节骨骼参数。
+- 字间距修复在排版和绘制期间临时调整 TMP 字距。普通中文为 0，带可见描边的中文为 +8，横屏剧情正文为 +6，剧情注音和说话人为 +12。含假名或韩文的混合文本仅在观察到翻译替换后调整。
+
+在 Windows 上使用 PowerShell 7、.NET 8 SDK、VS 2022 C++ 工具和 Windows SDK。把 `Gkms.Sdk.2.0.8.nupkg` 放在本地 NuGet 源，运行 `.\Build-Fixes.ps1 -SdkFeed .\out\sdk`，将参数改为实际源目录。两个 ZIP 分别输出到对应插件的 `build` 目录。
 
 ## 构建与订阅
 
@@ -19,7 +30,7 @@ https://raw.githubusercontent.com/chihya72/gkms-localify-dmm-RE-plugins-pm/main/
 
 同目录的 `index.json` 也可使用。安装后插件默认停用，按需在「已安装」启用。
 
-向 `main` 推送任一插件文件夹或发布工作流的修改后，GitHub Actions 自动下载已发布的 RE SDK 2.0.4，编译两个插件并执行离线测试，然后创建包含两个 ZIP 的 Release。Release 发布成功后，机器人提交更新根目录的 `index.json` 和 `pluginmaster.json`，下载链接指向对应 Release 附件。现有订阅入口无需更换。
+向 `main` 推送任一插件文件夹、Build-Fixes.ps1 或发布工作流的修改后，GitHub Actions 自动下载已发布的 RE SDK 2.0.4 和 2.0.8，编译四个插件并执行已有离线测试，然后创建包含四个 ZIP 的 Release。Release 发布成功后，机器人提交更新根目录的 `index.json` 和 `pluginmaster.json`，下载链接指向对应 Release 附件。现有订阅入口无需更换。
 
 工作流为 [Build, test and publish PM plugins](https://github.com/chihya72/gkms-localify-dmm-RE-plugins-pm/actions/workflows/publish.yml)，也可通过 **Run workflow** 手动发布。Pull Request 只构建和测试，不发布。每次发布使用独立的 `pm-build-<运行编号>-<重试次数>` 标签；插件自身版本仍取自各自的 `plugin.json`。
 
