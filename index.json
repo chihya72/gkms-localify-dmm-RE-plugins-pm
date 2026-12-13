@@ -9,7 +9,7 @@
       "apiVersion": 2,
       "author": "pm",
       "description": "DX11 学马的实验性 NR。接入 OptiScaler/RenoDX 色彩管线，支持 25–200% 模型尺寸、四种缩小滤镜、同帧深度、冻结调参、并排／擦除对比和调试视图。实机效果仍需验证；尚未接入游戏实时曝光扫描与多点校准。",
-      "downloadUrl": "https://github.com/chihya72/gkms-localify-dmm-RE-plugins-pm/releases/download/pm-build-2-1/Gkms.Dlss5-0.3.0-alpha.2.zip",
+      "downloadUrl": "https://github.com/chihya72/gkms-localify-dmm-RE-plugins-pm/releases/download/pm-build-3-1/Gkms.Dlss5-0.3.0-alpha.2.zip",
       "assembly": "Gkms.Dlss5.dll",
       "punchline": "DX11 游戏接入，独立模型处理",
       "category": "画面与窗口",
@@ -31,7 +31,7 @@
       "apiVersion": 2,
       "author": "pm",
       "description": "在插件内扫描拍摄缓存、选择图片、预览替换效果、备份和还原。替换完成后返回游戏保存照片。",
-      "downloadUrl": "https://github.com/chihya72/gkms-localify-dmm-RE-plugins-pm/releases/download/pm-build-2-1/Gkms.PhotoSwap-1.1.2.zip",
+      "downloadUrl": "https://github.com/chihya72/gkms-localify-dmm-RE-plugins-pm/releases/download/pm-build-3-1/Gkms.PhotoSwap-1.1.2.zip",
       "assembly": "Gkms.PhotoSwap.dll",
       "punchline": "直接在游戏内换图，无需 Python 或外部工具。",
       "category": "摄影与镜头",
@@ -44,6 +44,50 @@
       "names": null,
       "requiresRestart": false,
       "hasSettingsUi": true,
+      "hasResourceUpdater": false
+    },
+    {
+      "id": "pm.physicsfix",
+      "name": "摆动物理修复",
+      "version": "1.0.0",
+      "apiVersion": 2,
+      "author": "pm",
+      "description": "按实际时间推进头发、裙摆、饰品和胸部物理。默认 60 Hz 固定步长与插值，可选增强碰撞求解器。启停和切换模式需重启游戏。",
+      "downloadUrl": "https://github.com/chihya72/gkms-localify-dmm-RE-plugins-pm/releases/download/pm-build-3-1/Gkms.PhysicsFix-1.0.0.zip",
+      "assembly": "Gkms.PhysicsFix.dll",
+      "punchline": "修复高帧率下摆动物理加速。",
+      "category": "画面与窗口",
+      "tags": [
+        "物理",
+        "帧率",
+        "碰撞"
+      ],
+      "repositoryUrl": "https://github.com/chihya72/gkms-localify-dmm-RE-plugins-pm/tree/main/gkms-physics-fix",
+      "names": null,
+      "requiresRestart": true,
+      "hasSettingsUi": true,
+      "hasResourceUpdater": false
+    },
+    {
+      "id": "pm.textspacing",
+      "name": "字间距修复",
+      "version": "1.0.0",
+      "apiVersion": 2,
+      "author": "pm",
+      "description": "普通中文 0，带描边中文 +8，横屏剧情正文 +6，剧情注音和说话人 +12。测量、UI 和场景文字绘制使用相同规则。",
+      "downloadUrl": "https://github.com/chihya72/gkms-localify-dmm-RE-plugins-pm/releases/download/pm-build-3-1/Gkms.TextSpacing-1.0.0.zip",
+      "assembly": "Gkms.TextSpacing.dll",
+      "punchline": "减少汉化文字和描边重叠。",
+      "category": "汉化资源",
+      "tags": [
+        "中文",
+        "字间距",
+        "字幕"
+      ],
+      "repositoryUrl": "https://github.com/chihya72/gkms-localify-dmm-RE-plugins-pm/tree/main/gkms-text-spacing",
+      "names": null,
+      "requiresRestart": false,
+      "hasSettingsUi": false,
       "hasResourceUpdater": false
     }
   ]
