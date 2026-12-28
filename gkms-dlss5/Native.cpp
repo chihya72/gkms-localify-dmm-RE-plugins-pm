@@ -146,7 +146,18 @@ struct Session {
         if (completed == UINT64_MAX) throw std::runtime_error("D3D12 device removed");
         if (completed < target) {
             Check(fence12->SetEventOnCompletion(target, completion.value), "Set completion event");
-            if (WaitForSingleObject(completion.value, 5000) != WAIT_OBJECT_0)
+            bool signaled = false;
+            for (int attempt = 0; attempt < 4; ++attempt) {
+                const auto waitResult = WaitForSingleObject(completion.value, 5000);
+                if (waitResult == WAIT_OBJECT_0) { signaled = true; break; }
+                if (waitResult != WAIT_TIMEOUT) break;
+                const auto polled = fence12->GetCompletedValue();
+                if (polled == UINT64_MAX) throw std::runtime_error("D3D12 device removed");
+                if (polled >= target) { signaled = true; break; }
+                Check(device12->GetDeviceRemovedReason(), "D3D12 device status");
+                Check(device11->GetDeviceRemovedReason(), "D3D11 device status");
+            }
+            if (!signaled)
                 throw std::runtime_error("GPU completion timed out; processing stopped");
         }
         Check(device12->GetDeviceRemovedReason(), "D3D12 device status"); Check(device11->GetDeviceRemovedReason(), "D3D11 device status");

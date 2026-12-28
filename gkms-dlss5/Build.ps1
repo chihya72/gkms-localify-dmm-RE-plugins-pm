@@ -14,9 +14,13 @@ $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer
 [string[]]$arguments = @('-latest', '-products', '*', '-requires', 'Microsoft.VisualStudio.Component.VC.Tools.x86.x64', '-property', 'installationPath')
 $vsRoot = & $vswhere @arguments
 if ($LASTEXITCODE -ne 0) { throw "vswhere failed: $LASTEXITCODE" }
+if (!$vsRoot) { $vsRoot = & $vswhere -prerelease @arguments }
 if (!$vsRoot) { throw 'Visual Studio C++ x64 tools are required.' }
 $vc = Get-ChildItem -LiteralPath (Join-Path $vsRoot 'VC\Tools\MSVC') -Directory | Sort-Object { [version]$_.Name } -Descending | Select-Object -First 1
-$kits = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10'
+$kits = (Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows Kits\Installed Roots' -Name KitsRoot10 -ErrorAction SilentlyContinue).KitsRoot10
+if (!$kits -or !(Test-Path -LiteralPath (Join-Path $kits 'Include'))) {
+    $kits = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10'
+}
 $sdk = Get-ChildItem -LiteralPath (Join-Path $kits 'Include') -Directory |
     Where-Object { $_.Name -match '^\d+\.\d+\.\d+\.\d+$' -and (Test-Path -LiteralPath (Join-Path $_.FullName 'um\d3d12.h')) } |
     Sort-Object { [version]$_.Name } -Descending | Select-Object -First 1
