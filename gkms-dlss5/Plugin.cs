@@ -22,6 +22,7 @@ public sealed class Plugin : ILocalifyPlugin, IPluginDiagnostics, ISettingsReloa
     private string lastMessage = "";
     private string lastNativeStatus = "";
     private int lastLogFrame = -600;
+    private int manualRenderDepth;
     private bool awaitingSettings;
     private bool loggedFinalCopy;
     public IReadOnlyList<string> Warnings
@@ -71,6 +72,16 @@ public sealed class Plugin : ILocalifyPlugin, IPluginDiagnostics, ISettingsReloa
         try
         {
             Patch(post, nameof(BeforePostProcess)); Patch(final, nameof(BeforeFinalCopy));
+            var cameraRender = context.Find("UnityEngine.CoreModule", "UnityEngine.Camera", "Render");
+            if (cameraRender != null)
+            {
+                var beforeRender = GameMethods.Handler<Plugin>(nameof(BeforeManualRender));
+                var afterRender = GameMethods.Handler<Plugin>(nameof(AfterManualRender));
+                if (context is IAdvancedPluginContext advanced)
+                    advanced.PatchAdvanced(cameraRender, beforeRender, null, afterRender);
+                else
+                    context.Patch(cameraRender, beforeRender, afterRender);
+            }
             Report(options.EnableNeuralRendering
                 ? "实验性 NR：等待匹配的颜色/运动矢量帧，尚未确认生效。"
                 : "诊断模式：仅验证 DX11/DX12 纹理传递，不增强画面。", false);
@@ -86,6 +97,10 @@ public sealed class Plugin : ILocalifyPlugin, IPluginDiagnostics, ISettingsReloa
         context!.Patch(method, GameMethods.Handler<Plugin>(callback).MakeGenericMethod(parameters));
     }
     private static object Camera(object renderingData) => Interop.Get(Interop.Get(renderingData, "cameraData")!, "camera")!;
+    private bool ShouldProcessCamera(object camera) =>
+        manualRenderDepth == 0 && Convert.ToInt32(Interop.Get(camera, "cameraType")) == 1;
+    public static void BeforeManualRender() { if (active is { } self) self.manualRenderDepth++; }
+    public static void AfterManualRender() { if (active is { } self && self.manualRenderDepth > 0) self.manualRenderDepth--; }
     private static object? Texture(object? handle) => handle == null ? null : Interop.Get(handle, "rt");
     private int Frame => Convert.ToInt32(frameCount!.GetValue(null));
 
@@ -96,7 +111,7 @@ public sealed class Plugin : ILocalifyPlugin, IPluginDiagnostics, ISettingsReloa
         try
         {
             var camera = Camera(__1);
-            if (Convert.ToInt32(Interop.Get(camera, "cameraType")) != 1) return;
+            if (!self.ShouldProcessCamera(camera)) return;
             var texture = Texture(Interop.Get(__instance, "m_MotionVectors"));
             if (texture != null) self.motionFrames.Record(self.Frame, Interop.PointerOf(camera), texture);
             var depth=Texture(Interop.Get(__instance,"m_Depth"));
@@ -111,8 +126,9 @@ public sealed class Plugin : ILocalifyPlugin, IPluginDiagnostics, ISettingsReloa
         var ticket = 0;
         try
         {
-            var camera = Camera(__0); var cameraId = Interop.PointerOf(camera); var frame = self.Frame;
-            if (Convert.ToInt32(Interop.Get(camera, "cameraType")) != 1) return;
+            var camera = Camera(__0);
+            if (!self.ShouldProcessCamera(camera)) return;
+            var cameraId = Interop.PointerOf(camera); var frame = self.Frame;
             if (!self.motionFrames.TryTake(frame, cameraId, out var motion) || motion == null)
             { self.Report("当前相机/帧缺少匹配的运动矢量，保留原画面。"); return; }
             // ExecutePass receives the source AFTER the renderer's front-buffer substitution.
